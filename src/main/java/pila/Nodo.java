@@ -1,0 +1,16 @@
+package pila;
+
+public class Nodo<T> {
+    
+    T dato;
+    Nodo<T> referencia;
+    
+    /**
+     * 
+     * @param dato 
+     */
+    public Nodo(T dato) {
+        this.dato = dato;
+        this.referencia = null;
+    }
+}
