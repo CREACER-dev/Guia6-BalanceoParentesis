@@ -1,5 +1,6 @@
 package expresiones;
 
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import pila.Pila;
@@ -13,13 +14,14 @@ public class InfijaAPostfija {
             Arrays.asList(')', ']', '}')
     );
     private static ArrayList<Character> operadores = new ArrayList<>(
-            Arrays.asList('(', '[', '{', '+', '-', '*', '/', '^')
+            Arrays.asList('+', '-', '*', '/', '^')
     );
 
     // PRUEBA: {a*[b+c-(d/e^f)-g]-h}
-    public static String postFija(String temp) {
+    public static String postFija(String temp) throws ParseException {
         StringBuilder result = new StringBuilder();
         Pila<Character> operadores = new Pila<>();
+        validarExpresion(temp);
         for (int i = 0; i < temp.length(); i++) {
             char caracter = temp.charAt(i);
             System.out.println("==================================");
@@ -34,8 +36,8 @@ public class InfijaAPostfija {
                 result.append(caracter);
                 System.out.println("Estoy aquí");
             }
-            // SI NO ES OPERANDO, VALIDAR SI ES OPERADOR
-            else if (esOperador(caracter)) {
+            // SI NO ES OPERANDO, VALIDAR SI ES OPERADOR O PARENTESIS IZQUIERDO
+            else if (esOperador(caracter) || esPIzquierdo(caracter)) {
                 // VALIDAR SI LA PILA ESTÁ VACÍA
                 if (operadores.isEmpty()) {
                     operadores.push(caracter);
@@ -70,6 +72,9 @@ public class InfijaAPostfija {
             }
             // NO ES NINGUNA DE LAS ANTERIORES -¡¡ALERTA, CARACTER NO ADMITIDO!!-
             else {
+                if (caracter == ' ') {
+                    continue;
+                }
                 throw new IllegalArgumentException("\nCarácter no admitido\n  Cadena ingresada: \"" + temp + "\"\n  Error en String[" + i + "]: '" + caracter + "'");
             }
             System.out.println("Datos luego de la validación del caracter: ");
@@ -129,5 +134,30 @@ public class InfijaAPostfija {
     
     private static boolean esPIzquierdo(char Char) {
         return (parentesisIzquierdo.contains(Char));
+    }
+    
+    private static void validarExpresion(String expresion) throws ParseException {
+        char anterior = '\0';
+        for (int i = 0; i < expresion.length(); i ++) {
+            char caracter = expresion.charAt(i);
+            if (esOperador(caracter) && esOperador(anterior)) {
+                throw new ParseException("\nCarácter no admitido '" + caracter + "' en posición " + i, i);
+            }
+            if ((anterior == '(' && caracter == ')') ||
+                (anterior == '[' && caracter == ']') ||
+                (anterior == '{' && caracter == '}')) {
+                throw new ParseException("\nParéntesis o corchetes vacíos en posición " + i, i);
+            }
+            if (esOperador(anterior) && (caracter == ')' || caracter == ']' || caracter == '}')) {
+                throw new ParseException("Operador antes de un paréntesis o corchete de cierre en posición " + i, i);
+            }
+            if ((anterior == '(' || anterior == '[' || anterior == '{') && esOperador(caracter)) {
+                throw new ParseException("\nOperador justo después de un paréntesis o corchete de apertura en posición " + i, i);
+            }
+            anterior = caracter;
+        }
+        if (esOperador(anterior)) {
+            throw new ParseException("\nLa expresión no puede terminar con un operador: '" + anterior + "'", expresion.length() - 1);
+        }
     }
 }
